@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全部产品 · GREENHAND</title>
+<meta name="description" content="浏览 GREENHAND 全部产品：温湿度监测仪、多路采集器、数据网关。支持分类筛选、关键词搜索与价格排序。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>GREENHAND</a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">首页</a></li>
+      <li><a href="products.html" data-page="products" class="active">产品</a></li>
+      <li><a href="configurator.html" data-page="configurator">选型器</a></li>
+      <li><a href="about.html" data-page="about">关于</a></li>
+      <li><a href="contact.html" data-page="contact">联系</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="quote.html" class="cart-badge" id="cartBadge">询价单</a>
+      <a href="configurator.html" class="btn btn-primary" style="padding:8px 18px">开始选型</a>
+    </div>
+    <button class="nav-burger" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main>
+<section class="page">
+  <div class="container">
+    <div class="page-head reveal">
+      <span class="section-tag">Products</span>
+      <h1 class="section-title">全部产品</h1>
+      <p class="section-sub">按分类筛选、搜索关键词、或按价格排序，快速找到你需要的产品。</p>
+    </div>
+
+    <!-- 工具条：搜索 + 筛选 + 排序 -->
+    <div class="toolbar reveal">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索产品名称 / 关键词…" aria-label="搜索产品">
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="toolbar-right">
+        <div class="filter-chips" id="filterChips">
+          <button class="chip active" data-cat="all">全部</button>
+          <button class="chip" data-cat="env">环境监测</button>
+          <button class="chip" data-cat="daq">数据采集</button>
+        </div>
+        <select class="sort-select" id="sortSelect" aria-label="排序方式">
+          <option value="default">默认排序</option>
+          <option value="price-asc">价格 ↑</option>
+          <option value="price-desc">价格 ↓</option>
+          <option value="name">名称 A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result-count" id="resultCount"></div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</section>
+</main>
+
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function() {
+  "use strict";
+  const grid = document.getElementById("productGrid");
+  const searchInput = document.getElementById("searchInput");
+  const sortSelect = document.getElementById("sortSelect");
+  const resultCount = document.getElementById("resultCount");
+  const chips = Array.from(document.querySelectorAll(".filter-chips .chip"));
+
+  let state = {
+    cat: "all",
+    search: "",
+    sort: "default"
+  };
+
+  // URL 参数支持 ?cat=env / ?cat=daq / ?q=关键词
+  function applyURLParams() {
+    const params = new URLSearchParams(location.search);
+    const cat = params.get("cat");
+    if (cat === "env" || cat === "daq") {
+      state.cat = cat;
+      chips.forEach(c => c.classList.toggle("active", c.dataset.cat === cat));
+    }
+    const q = params.get("q");
+    if (q) {
+      state.search = q;
+      searchInput.value = q;
+    }
+  }
+
+  function getFiltered() {
+    let list = window.PRODUCTS.slice();
+    // 分类筛选
+    if (state.cat !== "all") {
+      const catMap = { env: "环境监测", daq: "数据采集" };
+      list = list.filter(p => p.category === catMap[state.cat]);
+    }
+    // 搜索
+    if (state.search) {
+      const kw = state.search.toLowerCase();
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(kw) ||
+        p.desc.toLowerCase().includes(kw) ||
+        p.tagline.toLowerCase().includes(kw) ||
+        (p.tags || []).some(t => t.toLowerCase().includes(kw))
+      );
+    }
+    // 排序
+    if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+    if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+    if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "zh"));
+    return list;
+  }
+
+  function render() {
+    const list = getFiltered();
+    resultCount.textContent = `共 ${list.length} 款产品`;
+    window.GHRenderCards(list, grid);
+  }
+
+  // 事件绑定
+  chips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      chips.forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.cat = chip.dataset.cat;
+      render();
+    });
+  });
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value.trim();
+    render();
+  });
+  sortSelect.addEventListener("change", () => {
+    state.sort = sortSelect.value;
+    render();
+  });
+
+  applyURLParams();
+  render();
+})();
+</script>
+</body>
+</html>

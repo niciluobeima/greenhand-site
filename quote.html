@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的询价单 · GREENHAND</title>
+<meta name="description" content="查看你的 GREENHAND 询价单：已选产品配置、数量与估算总价，提交后 24 小时内回复。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>GREENHAND</a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">首页</a></li>
+      <li><a href="products.html" data-page="products">产品</a></li>
+      <li><a href="configurator.html" data-page="configurator">选型器</a></li>
+      <li><a href="about.html" data-page="about">关于</a></li>
+      <li><a href="contact.html" data-page="contact">联系</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="quote.html" class="cart-badge" id="cartBadge">询价单</a>
+      <a href="configurator.html" class="btn btn-primary" style="padding:8px 18px">开始选型</a>
+    </div>
+    <button class="nav-burger" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main>
+<section class="page">
+  <div class="container">
+    <div class="page-head reveal">
+      <span class="section-tag">Quote</span>
+      <h1 class="section-title">我的询价单</h1>
+      <p class="section-sub">已选产品保存在本机浏览器中，可调整数量后提交，我会在 24 小时内回复报价。</p>
+    </div>
+
+    <div class="quote-layout">
+      <!-- 左侧：询价列表 -->
+      <div class="quote-list" id="quoteList"></div>
+
+      <!-- 右侧：汇总与提交 -->
+      <div class="quote-summary reveal">
+        <div class="qs-title">询价汇总</div>
+        <div class="qs-row"><span>产品件数</span><span id="sumCount">0 件</span></div>
+        <div class="qs-row"><span>配置项</span><span id="sumConfigs">0 项</span></div>
+        <div class="qs-row total"><span>估算总价</span><span class="num" id="sumTotal">¥0</span></div>
+        <p class="qs-note">* 估算价格不含税与运费，最终报价以邮件确认为准。</p>
+        <div class="qs-actions">
+          <button class="btn btn-primary btn-block" id="submitQuoteBtn">提交询价单 →</button>
+          <button class="btn btn-ghost btn-block" id="clearQuoteBtn">清空询价单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function() {
+  "use strict";
+  const listEl = document.getElementById("quoteList");
+  const sumCount = document.getElementById("sumCount");
+  const sumConfigs = document.getElementById("sumConfigs");
+  const sumTotal = document.getElementById("sumTotal");
+
+  function render() {
+    const items = window.GHQuote.get();
+    if (!items.length) {
+      listEl.innerHTML = `
+        <div class="empty">
+          <div class="e-icon">🛒</div>
+          <p>询价单还是空的。</p>
+          <a href="products.html" class="btn btn-ghost" style="margin-top:16px">去浏览产品</a>
+          <a href="configurator.html" class="btn btn-primary" style="margin-top:16px">打开选型器</a>
+        </div>
+      `;
+      sumCount.textContent = "0 件";
+      sumConfigs.textContent = "0 项";
+      sumTotal.textContent = "¥0";
+      return;
+    }
+
+    listEl.innerHTML = items.map((it, idx) => {
+      const configText = Object.keys(it.config || {})
+        .map(k => `${k}: <b>${it.config[k]}</b>`)
+        .join(" · ");
+      return `
+        <div class="quote-item reveal in">
+          <div class="quote-thumb ${it.thumb || ''}"><div class="mini ${it.chip || ''}"></div></div>
+          <div class="quote-main">
+            <div class="quote-name">${it.name}</div>
+            <div class="quote-config">${configText}</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" data-action="minus" data-idx="${idx}" aria-label="减少数量">−</button>
+            <span class="qty-num">${it.qty}</span>
+            <button class="qty-btn" data-action="plus" data-idx="${idx}" aria-label="增加数量">+</button>
+          </div>
+          <div class="quote-price"><span class="unit">¥</span>${it.price * it.qty}</div>
+          <button class="quote-remove" data-action="remove" data-idx="${idx}" aria-label="移除" title="移除">✕</button>
+        </div>
+      `;
+    }).join("");
+
+    sumCount.textContent = items.reduce((s, i) => s + i.qty, 0) + " 件";
+    sumConfigs.textContent = items.length + " 项";
+    sumTotal.textContent = "¥" + items.reduce((s, i) => s + i.qty * i.price, 0);
+  }
+
+  // 事件委托
+  listEl.addEventListener("click", e => {
+    const btn = e.target.closest(".qty-btn, .quote-remove");
+    if (!btn) return;
+    const items = window.GHQuote.get();
+    const it = items[btn.dataset.idx];
+    if (!it) return;
+    const action = btn.dataset.action;
+    if (action === "plus") window.GHQuote.updateQty(it.key, it.qty + 1);
+    if (action === "minus") window.GHQuote.updateQty(it.key, it.qty - 1);
+    if (action === "remove") window.GHQuote.remove(it.key);
+    render();
+  });
+
+  // 提交
+  document.getElementById("submitQuoteBtn").addEventListener("click", () => {
+    const items = window.GHQuote.get();
+    if (!items.length) {
+      window.GHToast("询价单为空，请先添加产品");
+      return;
+    }
+    // 若联系表单存在则跳转并携带数据
+    try {
+      localStorage.setItem("greenhand_pending_submit", JSON.stringify(items));
+    } catch(e) {}
+    location.href = "contact.html?from=quote";
+  });
+
+  // 清空
+  document.getElementById("clearQuoteBtn").addEventListener("click", () => {
+    if (confirm("确定清空询价单？")) {
+      window.GHQuote.clear();
+      render();
+      window.GHToast("询价单已清空");
+    }
+  });
+
+  window.addEventListener("quote:changed", render);
+  render();
+})();
+</script>
+</body>
+</html>

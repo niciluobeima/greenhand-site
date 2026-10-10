@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>联系 / 询价 · GREENHAND</title>
+<meta name="description" content="联系 GREENHAND：提交询价单或合作需求，24 小时内回复。含联系方式与常见问题。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>GREENHAND</a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">首页</a></li>
+      <li><a href="products.html" data-page="products">产品</a></li>
+      <li><a href="configurator.html" data-page="configurator">选型器</a></li>
+      <li><a href="about.html" data-page="about">关于</a></li>
+      <li><a href="contact.html" data-page="contact" class="active">联系</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="quote.html" class="cart-badge" id="cartBadge">询价单</a>
+      <a href="configurator.html" class="btn btn-primary" style="padding:8px 18px">开始选型</a>
+    </div>
+    <button class="nav-burger" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main>
+<section class="page">
+  <div class="container">
+    <div class="page-head reveal">
+      <span class="section-tag">Contact</span>
+      <h1 class="section-title">聊聊你的需求</h1>
+      <p class="section-sub">无论是选型咨询、批量采购，还是想基于现有产品做定制，都可以直接联系我。</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-left reveal">
+        <p>通常 24 小时内回复。提交询价单时，选型器中的配置会自动带过来，无需重复填写。</p>
+        <div class="contact-methods">
+          <div class="method">
+            <div class="m-icon">✉️</div>
+            <div>
+              <span class="m-label">邮箱</span>
+              <span class="m-value mono">2437276194@qq.com</span>
+            </div>
+          </div>
+          <div class="method">
+            <div class="m-icon">💬</div>
+            <div>
+              <span class="m-label">微信</span>
+              <span class="m-value">PihriY_1004</span>
+            </div>
+          </div>
+          <div class="method">
+            <div class="m-icon">🔗</div>
+            <div>
+              <span class="m-label">开源 / 作品集</span>
+              <span class="m-value">github.com/greenhand</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 询价 / 合作表单 -->
+      <div class="contact-form reveal">
+        <div class="form-title" id="formTitle">发送询价 / 合作需求</div>
+        <form id="contactForm" data-ajax>
+          <div class="form-row">
+            <div class="form-group">
+              <label>姓名</label>
+              <input type="text" placeholder="怎么称呼您" required>
+            </div>
+            <div class="form-group">
+              <label>公司 / 组织</label>
+              <input type="text" placeholder="选填">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>邮箱</label>
+            <input type="email" placeholder="用于回复报价" required>
+          </div>
+          <div class="form-group">
+            <label>意向产品与配置</label>
+            <textarea id="inquiryDetail" rows="4" placeholder="例如：需要 20 台工业版 8 路，以太网通讯，用于冷链仓储监测……"></textarea>
+          </div>
+          <div class="form-group">
+            <label>需求类型</label>
+            <select>
+              <option>产品询价 / 采购</option>
+              <option>批量采购</option>
+              <option>ODM / 定制开发</option>
+              <option>技术咨询</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary form-submit">发送询价单 →</button>
+          <p class="form-hint">提交后我会在 24 小时内回复。您的信息仅用于本次沟通，不会用于其他用途。</p>
+        </form>
+        <div class="form-success">
+          <div class="ok-icon">✓</div>
+          <h3>询价单已发送</h3>
+          <p>感谢您的信任！我会在 24 小时内通过邮箱回复您。</p>
+          <a href="index.html" class="btn btn-ghost" style="margin-top:16px">返回首页</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="spec-section reveal" id="faq">
+      <h2 class="section-title" style="font-size:24px;text-align:center">常见问题</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-q">支持批量采购吗？起订量是多少？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><div class="faq-a-inner">支持。标准品 20 台起可享批量价，定制版按项目评估。具体价格在询价单中注明数量即可，我会在报价中给出阶梯价格。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">可以按我们公司的规格定制吗？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><div class="faq-a-inner">可以。定制版支持从硬件接口、通讯协议到外观标识的全面定制，可对接公司规格体系。建议先通过联系页描述需求，我会给出可行性评估。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">资料（说明书、示例代码）在哪里下载？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><div class="faq-a-inner">每个产品详情页底部都有"资料下载"区域，包含说明书、协议文档与示例代码。演示站点中文件为占位，正式上线后可直接下载。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">选型器里的价格是最终报价吗？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><div class="faq-a-inner">选型器给出的是估算价格（不含税与运费），用于帮助您快速评估配置差异。最终报价以邮件确认为准。</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">产品质保与售后是怎样的？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><div class="faq-a-inner">所有产品提供 12 个月质保。质保期内非人为损坏免费维修或换新；固件与配套软件会持续更新维护。</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* 从询价单带出配置摘要 */
+function getQuoteSummary() {
+  try {
+    const items = JSON.parse(localStorage.getItem("greenhand_quote_v1")) || [];
+    const pending = JSON.parse(localStorage.getItem("greenhand_pending_submit")) || null;
+    if (pending && pending.length) {
+      localStorage.removeItem("greenhand_pending_submit");
+    }
+    const source = pending || items;
+    if (!source.length) return "";
+    return source.map(it => {
+      const cfg = Object.keys(it.config || {}).map(k => `${k}：${it.config[k]}`).join("，");
+      return `【${it.name}】${cfg} × ${it.qty}（估算 ¥${it.price * it.qty}）`;
+    }).join("\n");
+  } catch(e) { return ""; }
+}
+</script>
+
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function() {
+  "use strict";
+  // 回填询价单配置到表单
+  var ta = document.getElementById("inquiryDetail");
+  if (ta) ta.value = getQuoteSummary();
+  // FAQ 手风琴
+  document.querySelectorAll(".faq-q").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      const answer = item.querySelector(".faq-a");
+      const isOpen = item.classList.contains("open");
+      // 关闭其他
+      document.querySelectorAll(".faq-item.open").forEach(o => {
+        o.classList.remove("open");
+        o.querySelector(".faq-a").style.maxHeight = "0";
+      });
+      if (!isOpen) {
+        item.classList.add("open");
+        answer.style.maxHeight = answer.scrollHeight + "px";
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

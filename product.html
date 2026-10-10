@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品详情 · GREENHAND</title>
+<meta name="description" content="GREENHAND 产品详情：完整规格参数、资料下载、相关产品推荐。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>GREENHAND</a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">首页</a></li>
+      <li><a href="products.html" data-page="products" class="active">产品</a></li>
+      <li><a href="configurator.html" data-page="configurator">选型器</a></li>
+      <li><a href="about.html" data-page="about">关于</a></li>
+      <li><a href="contact.html" data-page="contact">联系</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="quote.html" class="cart-badge" id="cartBadge">询价单</a>
+      <a href="configurator.html" class="btn btn-primary" style="padding:8px 18px">开始选型</a>
+    </div>
+    <button class="nav-burger" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main>
+<section class="page">
+  <div class="container">
+    <div class="breadcrumb reveal">
+      <a href="index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="products.html">产品</a>
+      <span class="sep">/</span>
+      <span class="current" id="crumbName">产品详情</span>
+    </div>
+
+    <div class="detail-grid" id="detailRoot"></div>
+
+    <!-- 规格表 -->
+    <div class="spec-section reveal" id="specSection"></div>
+
+    <!-- 资料下载 -->
+    <div class="spec-section reveal" id="docsSection"></div>
+
+    <!-- 相关产品 -->
+    <div class="spec-section reveal">
+      <h2 class="section-title" style="font-size:24px">相关产品</h2>
+      <div class="product-grid" id="relatedGrid"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function() {
+  "use strict";
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("slug") || "th-01";
+  const product = window.findProduct(slug);
+
+  if (!product) {
+    document.getElementById("detailRoot").innerHTML = `
+      <div class="empty"><div class="e-icon">🤔</div><p>未找到该产品。</p>
+      <a href="products.html" class="btn btn-ghost" style="margin-top:16px">返回产品列表</a></div>
+    `;
+    return;
+  }
+
+  // 更新标题与 meta
+  document.title = product.name + " · GREENHAND";
+  document.querySelector('meta[name="description"]').setAttribute("content", product.tagline);
+
+  // 面包屑
+  document.getElementById("crumbName").textContent = product.name;
+
+  // 渲染详情主区域
+  document.getElementById("detailRoot").innerHTML = `
+    <div class="detail-gallery reveal">
+      <div class="gallery-img ${product.imageClass}">
+        <div class="gallery-chip ${product.chipClass}"></div>
+      </div>
+      <div class="gallery-thumbs">
+        <div class="gallery-thumb ${product.imageClass} active"><div class="mini ${product.chipClass}"></div></div>
+        <div class="gallery-thumb ${product.imageClass}"><div class="mini ${product.chipClass}"></div></div>
+        <div class="gallery-thumb ${product.imageClass}"><div class="mini ${product.chipClass}"></div></div>
+      </div>
+    </div>
+    <div class="detail-info reveal">
+      <div class="detail-tags">
+        ${product.tags.map((t, i) => `<span class="tag ${product.tagsClass[i] || 'green'}">${t}</span>`).join("")}
+      </div>
+      <h1>${product.name}</h1>
+      <div class="detail-desc">${product.fullDesc}</div>
+      <div class="detail-price-row">
+        <div class="detail-price"><span class="unit">¥</span>${product.price}<span class="unit"> 起</span></div>
+        <div class="detail-price-note">不含税 · 批量另议</div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-accent" onclick="GHQuote.add({ id:'${product.id}', name:'${product.name}', price:${product.price}, qty:1, config:{ 型号:'标准' }, thumb:'${product.imageClass}', chip:'${product.chipClass}' });GHToast('已加入询价单：${product.name}')">加入询价单</button>
+        <a href="configurator.html" class="btn btn-primary">用选型器配置 →</a>
+        <a href="contact.html" class="btn btn-ghost">咨询定制</a>
+      </div>
+      <div class="detail-points">
+        ${product.features.map(f => `
+          <div class="detail-point">
+            <div class="dp-icon">✓</div>
+            <div class="dp-text"><span>${f}</span></div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  // 规格表
+  document.getElementById("specSection").innerHTML = `
+    <h2 class="section-title">完整规格参数</h2>
+    <table class="spec-table">
+      ${product.spec.map(row => `
+        <tr><th>${row.k}</th><td>${row.v}</td></tr>
+      `).join("")}
+    </table>
+  `;
+
+  // 资料下载
+  document.getElementById("docsSection").innerHTML = `
+    <h2 class="section-title">资料下载</h2>
+    <p class="section-sub" style="text-align:left;margin:0 0 8px">说明书、协议文档与示例代码，开放下载。</p>
+    <div class="docs-grid">
+      ${product.docs.map(d => `
+        <a href="#" class="doc-card" onclick="event.preventDefault();GHToast('演示站点：${d.name} 暂未上传真实文件')">
+          <div class="doc-icon">${d.icon}</div>
+          <div>
+            <div class="doc-name">${d.name}</div>
+            <div class="doc-meta">${d.type} · ${d.size}</div>
+          </div>
+        </a>
+      `).join("")}
+    </div>
+  `;
+
+  // 相关产品
+  const related = product.related
+    .map(id => window.findProduct(id))
+    .filter(Boolean);
+  window.GHRenderCards(related, document.getElementById("relatedGrid"));
+
+  // 缩略图点击切换高亮
+  document.querySelectorAll(".gallery-thumb").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".gallery-thumb").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+    });
+  });
+})();
+</script>
+</body>
+</html>

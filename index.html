@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREENHAND · 独立硬件设计 · 嵌入式 / 电子产品</title>
+<meta name="description" content="独立硬件设计工作室，专注嵌入式与电子产品。温湿度监测仪、多路采集器、数据网关，支持批量定制与公司规格对接。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 导航 -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>GREENHAND</a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home" class="active">首页</a></li>
+      <li><a href="products.html" data-page="products">产品</a></li>
+      <li><a href="configurator.html" data-page="configurator">选型器</a></li>
+      <li><a href="about.html" data-page="about">关于</a></li>
+      <li><a href="contact.html" data-page="contact">联系</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="quote.html" class="cart-badge" id="cartBadge">询价单</a>
+      <a href="configurator.html" class="btn btn-primary" style="padding:8px 18px">开始选型</a>
+    </div>
+    <button class="nav-burger" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero 区（aishort 风格：居中大标题 + 大搜索框） -->
+<section class="hero hero-center" id="home">
+  <div class="container hero-center-inner">
+    <div class="hero-center-content reveal">
+      <div class="hero-eyebrow">HANDMADE · ENGINEERED · WITH CARE</div>
+      <h1>把每一个参数，<br>做成<em>作品</em>。</h1>
+      <p>独立硬件开发者，专注嵌入式与电子产品的设计与制造。产品规格清晰、资料开放，支持批量定制与公司规格对接。</p>
+
+      <!-- 大搜索框：输入关键词跳转产品列表 -->
+      <div class="hero-search">
+        <form class="hero-search-form" action="products.html" method="get" onsubmit="return handleHeroSearch(event)">
+          <span class="hero-search-icon">🔍</span>
+          <input type="text" name="q" id="heroSearchInput" placeholder="搜索产品，如：温湿度、RS-485、采集器…" autocomplete="off">
+          <button type="submit" class="hero-search-btn">搜索</button>
+        </form>
+        <div class="hero-search-tags">
+          <span class="hs-label">热门：</span>
+          <a href="products.html?q=温湿度" class="hs-tag">温湿度</a>
+          <a href="products.html?q=RS-485" class="hs-tag">RS-485</a>
+          <a href="products.html?q=采集器" class="hs-tag">采集器</a>
+          <a href="products.html?cat=daq" class="hs-tag">数据采集</a>
+        </div>
+      </div>
+
+      <div class="hero-note">
+        <span class="pulse"></span> 选型器实时反馈 · 支持定制与批量规格
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 特性区 -->
+<section class="features">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="f-icon">⚙️</div>
+        <div class="f-title">全流程亲手</div>
+        <div class="f-desc">设计、固件、测试、包装，每个环节亲自把关，质量可追溯。</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="f-icon">📄</div>
+        <div class="f-title">资料开放</div>
+        <div class="f-desc">说明书、寄存器表、示例代码随产品提供，不设门槛。</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="f-icon">🔧</div>
+        <div class="f-title">支持定制</div>
+        <div class="f-desc">可对接公司规格体系，批量采购与 ODM 需求欢迎详谈。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 产品展示（数据驱动） -->
+<section class="products" id="products">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">Products</span>
+      <h2 class="section-title">精心打磨的产品线</h2>
+      <p class="section-sub">每一款产品都经历完整的开发流程：需求定义 → 原理设计 → 固件开发 → 环境测试。规格清晰，资料开放。</p>
+    </div>
+    <div class="product-grid" id="homeProductGrid"></div>
+    <div style="text-align:center;margin-top:44px" class="reveal">
+      <a href="products.html" class="btn btn-ghost">查看全部产品 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- 选型器引导 -->
+<section class="config-cta">
+  <div class="container">
+    <div class="cta-box reveal">
+      <div class="cta-text">
+        <span class="section-tag">Configurator</span>
+        <h2 class="cta-title">不确定选哪款？<br>试试选型器</h2>
+        <p class="cta-desc">选择配置，实时看到价格、参数、场景建议与交期。30 秒完成选型，直接加入询价单。</p>
+      </div>
+      <a href="configurator.html" class="btn btn-primary btn-lg">打开选型器 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚由 JS 注入 -->
+
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+// 首页搜索：无关键词时阻止提交，跳转产品列表
+function handleHeroSearch(e) {
+  e.preventDefault();
+  var q = document.getElementById('heroSearchInput').value.trim();
+  if (q) {
+    location.href = 'products.html?q=' + encodeURIComponent(q);
+  } else {
+    location.href = 'products.html';
+  }
+  return false;
+}
+</script>
+</body>
+</html>

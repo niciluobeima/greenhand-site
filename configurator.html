@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品选型器 · GREENHAND</title>
+<meta name="description" content="GREENHAND 产品选型器：选择型号、传感器数量、通讯与供电方式，实时查看价格、参数、适用场景与交期，一键加入询价单。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>GREENHAND</a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">首页</a></li>
+      <li><a href="products.html" data-page="products">产品</a></li>
+      <li><a href="configurator.html" data-page="configurator" class="active">选型器</a></li>
+      <li><a href="about.html" data-page="about">关于</a></li>
+      <li><a href="contact.html" data-page="contact">联系</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="quote.html" class="cart-badge" id="cartBadge">询价单</a>
+      <a href="configurator.html" class="btn btn-primary" style="padding:8px 18px">开始选型</a>
+    </div>
+    <button class="nav-burger" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main>
+<section class="configurator-section">
+  <div class="container">
+    <div class="config-header reveal" style="text-align:center;margin-bottom:52px">
+      <span class="section-tag">Configurator</span>
+      <h1 class="section-title">产品选型器</h1>
+      <p class="section-sub">选择产品与配置，每一步都会得到实时反馈——价格、参数、适用场景、交期，一目了然。</p>
+    </div>
+
+    <div class="config-wrap reveal" id="configWrap"></div>
+  </div>
+</section>
+</main>
+
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function() {
+  "use strict";
+
+  /* 选型器数据模型 */
+  const MODELS = {
+    "th-01": {
+      name: "TH-01 温湿度监测仪",
+      groups: [
+        {
+          key: "model", label: "选择型号", step: 1,
+          options: [
+            { value: "base", label: "基础版", sub: "单点监测 · 经济可靠", price: 0 },
+            { value: "pro", label: "工业版", sub: "宽温 · 高防护 · 更稳定", price: 130 },
+            { value: "custom", label: "定制版", sub: "按需定制 · 批量规格", price: 370 }
+          ]
+        },
+        {
+          key: "sensors", label: "传感器数量", step: 2,
+          options: [
+            { value: "1", label: "1 路", price: 0 },
+            { value: "4", label: "4 路", sub: "+¥60", price: 60 },
+            { value: "8", label: "8 路", sub: "+¥120", price: 120 }
+          ]
+        },
+        {
+          key: "comm", label: "通讯方式", step: 3,
+          options: [
+            { value: "rs485", label: "RS-485", sub: "Modbus RTU", price: 0 },
+            { value: "ttl", label: "TTL UART", sub: "JSON 输出", price: 0 },
+            { value: "eth", label: "以太网", sub: "+¥40 · TCP/MQTT", price: 40 }
+          ]
+        },
+        {
+          key: "power", label: "供电方式", step: 4,
+          options: [
+            { value: "usb", label: "5V USB", sub: "即插即用", price: 0 },
+            { value: "wide", label: "12–24V 宽压", sub: "+¥25", price: 25 }
+          ]
+        }
+      ],
+      basePrice: 129,
+      params: {
+        base:   { temp: "-20 ~ 60°C",  humi: "0 ~ 100%RH", protect: "IP30", lead: "3–5 天", batch: "50+ 台" },
+        pro:    { temp: "-40 ~ 85°C",  humi: "0 ~ 100%RH", protect: "IP65", lead: "5–7 天", batch: "20+ 台" },
+        custom: { temp: "按需定制",      humi: "按需定制", protect: "按需",   lead: "10–15 天", batch: "1+ 台（按项目）" }
+      },
+      scenes: {
+        base:   "家居 / 办公室环境监测：单点温湿度采集，USB 供电，轻松接入现有系统。",
+        pro:    "仓储 / 机房 / 室外环境监测：宽温设计，高防护外壳，适合长期连续运行。",
+        custom: "批量规格 / 特殊接口定制：可对接公司规格体系，从硬件到协议全面适配。"
+      },
+      compat: function(s) {
+        const msgs = [];
+        if (s.model === "base" && s.comm === "eth") {
+          msgs.push('💡 基础版硬件不支持以太网，建议升级为 <b>工业版</b>（+¥130），即可使用以太网通讯。');
+        }
+        if (s.model === "base" && s.sensors === "8") {
+          msgs.push('💡 8 路传感器建议搭配 <b>工业版</b> 以获得更稳定的供电与防护，批量场景更可靠。');
+        }
+        if (s.model === "custom" && s.comm !== "eth") {
+          msgs.push('💡 定制版默认建议以太网方案；如无需联网，可在询价单中备注。');
+        }
+        return msgs;
+      }
+    }
+  };
+
+  /* 状态 */
+  const state = {
+    product: "th-01",
+    values: { model: "base", sensors: "1", comm: "rs485", power: "usb" }
+  };
+  const STORAGE_KEY = "greenhand_config_v1";
+
+  // 记忆上次配置
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.product === state.product) {
+      state.values = Object.assign(state.values, saved.values);
+    }
+  } catch(e) {}
+
+  const model = MODELS[state.product];
+
+  /* 渲染配置界面 */
+  function render() {
+    const wrap = document.getElementById("configWrap");
+    const leftGroups = model.groups.map(g => `
+      <div class="config-group">
+        <div class="config-group-label"><span class="step">${g.step}</span> ${g.label}</div>
+        <div class="options" id="opt-${g.key}">
+          ${g.options.map(o => `
+            <button class="option ${state.values[g.key] === o.value ? 'selected' : ''}"
+                    data-group="${g.key}" data-value="${o.value}"
+                    onclick="selectOption('${g.key}', this)">
+              ${o.label}
+              ${o.sub ? `<span class="opt-sub">${o.sub}</span>` : ''}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    wrap.innerHTML = `
+      <div class="config-left">
+        <h3>${model.name} · 配置</h3>
+        ${leftGroups}
+      </div>
+      <div class="config-right">
+        <div class="feedback-head">
+          <div class="feedback-title">
+            实时反馈
+            <span class="live"><span class="live-dot"></span> LIVE</span>
+          </div>
+          <div class="price-box">
+            <div class="price-label">估算价格</div>
+            <div class="price-value" id="priceValue">¥<span id="priceNum">${calcTotal()}</span></div>
+            <div class="price-note">不含税 · 批量另议</div>
+          </div>
+        </div>
+        <div class="param-grid">
+          <div class="param-card">
+            <div class="pk"><span class="ic">🌡</span> 温度量程</div>
+            <div class="pv" id="paramTemp"></div>
+          </div>
+          <div class="param-card">
+            <div class="pk"><span class="ic">💧</span> 湿度量程</div>
+            <div class="pv" id="paramHumi"></div>
+          </div>
+          <div class="param-card">
+            <div class="pk"><span class="ic">🔌</span> 通讯接口</div>
+            <div class="pv" id="paramComm"></div>
+          </div>
+          <div class="param-card">
+            <div class="pk"><span class="ic">🛡</span> 防护等级</div>
+            <div class="pv" id="paramProtect"></div>
+          </div>
+        </div>
+        <div class="scene-box">
+          <div class="scene-label">适用场景建议</div>
+          <div class="scene-text" id="sceneText"></div>
+        </div>
+        <div class="lead-row">
+          <div class="lead-chip"><span class="lk">交期预估</span><span class="lv" id="leadTime"></span></div>
+          <div class="lead-chip"><span class="lk">支持批量</span><span class="lv" id="batchInfo"></span></div>
+          <div class="lead-chip"><span class="lk">资料下载</span><span class="lv" id="docInfo"></span></div>
+        </div>
+        <div class="notice" id="notice"></div>
+        <div class="config-actions">
+          <button class="btn btn-accent" onclick="addToQuote()">加入询价单</button>
+          <button class="btn btn-ghost" onclick="resetConfig()">重置配置</button>
+        </div>
+      </div>
+    `;
+    updateFeedback();
+  }
+
+  /* 计算总价 */
+  function calcTotal() {
+    let total = model.basePrice;
+    model.groups.forEach(g => {
+      const opt = g.options.find(o => o.value === state.values[g.key]);
+      if (opt) total += opt.price;
+    });
+    return total;
+  }
+
+  /* 切换选项 */
+  window.selectOption = function(group, el) {
+    state.values[group] = el.dataset.value;
+    document.querySelectorAll(`#opt-${group} .option`).forEach(o => o.classList.remove("selected"));
+    el.classList.add("selected");
+    persist();
+    updateFeedback();
+  };
+
+  /* 更新反馈面板 */
+  function updateFeedback() {
+    const s = state.values;
+    const params = model.params[s.model];
+    const commLabel = {
+      rs485: "RS-485",
+      ttl: "TTL UART",
+      eth: "以太网"
+    }[s.comm];
+
+    // 价格动画
+    const priceEl = document.getElementById("priceValue");
+    const priceNum = document.getElementById("priceNum");
+    const oldVal = parseInt(priceNum.textContent, 10);
+    const newVal = calcTotal();
+    priceEl.classList.remove("changed");
+    void priceEl.offsetWidth;
+    animateNumber(oldVal, newVal, 400, v => { priceNum.textContent = v; });
+    priceEl.classList.add("changed");
+    setTimeout(() => priceEl.classList.remove("changed"), 600);
+
+    // 参数
+    document.getElementById("paramTemp").innerHTML = params.temp;
+    document.getElementById("paramHumi").innerHTML = params.humi;
+    document.getElementById("paramComm").innerHTML = commLabel + (s.comm === "eth" ? " <small>TCP/MQTT</small>" : "");
+    document.getElementById("paramProtect").innerHTML = params.protect;
+
+    // 场景
+    let scene = model.scenes[s.model];
+    if (s.sensors === "8") {
+      scene = "多点 / 大面积环境监测：" + (s.model === "pro"
+        ? "8 路 + 工业版，适合冷链仓储、大棚群控等中大型场景。"
+        : "8 路配置建议配合网关集中采集，布线更简洁。");
+    } else if (s.sensors === "4" && s.model === "pro") {
+      scene = "中小型机房 / 实验室：4 路 + 工业版，多点位对照监测，宽压供电适配现场。";
+    } else if (s.comm === "eth" && s.model !== "base") {
+      scene = "远程联网监测：以太网直连交换机，" + (s.power === "wide"
+        ? "宽压供电，可部署于弱电间或配电柜附近。"
+        : "数据可实时上传至服务器或云平台。");
+    }
+    document.getElementById("sceneText").textContent = scene;
+
+    // 交期 / 批量 / 资料
+    document.getElementById("leadTime").textContent = params.lead;
+    document.getElementById("batchInfo").textContent = params.batch;
+    document.getElementById("docInfo").textContent = s.model === "custom" ? "按项目提供" : "说明书+固件";
+
+    // 兼容性提示
+    const notice = document.getElementById("notice");
+    const msgs = model.compat(s);
+    if (msgs.length) {
+      notice.innerHTML = msgs.join("<br>");
+      notice.classList.add("show");
+    } else {
+      notice.classList.remove("show");
+    }
+  }
+
+  /* 价格数字动画 */
+  function animateNumber(from, to, duration, cb) {
+    const start = performance.now();
+    const diff = to - from;
+    function frame(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      cb(Math.round(from + diff * eased));
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* 持久化配置 */
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ product: state.product, values: state.values }));
+    } catch(e) {}
+  }
+
+  /* 加入询价单 */
+  window.addToQuote = function() {
+    const s = state.values;
+    const optLabel = (key) => {
+      const g = model.groups.find(x => x.key === key);
+      const o = g && g.options.find(o => o.value === s[key]);
+      return o ? o.label : s[key];
+    };
+    const config = {
+      "型号": optLabel("model"),
+      "传感器": optLabel("sensors"),
+      "通讯": optLabel("comm"),
+      "供电": optLabel("power")
+    };
+    const item = {
+      id: state.product,
+      name: model.name,
+      price: calcTotal(),
+      qty: 1,
+      config: config,
+      thumb: "p1",
+      chip: ""
+    };
+    window.GHQuote.add(item);
+    window.GHToast("已加入询价单：" + model.name + " · " + config["型号"]);
+  };
+
+  /* 重置配置 */
+  window.resetConfig = function() {
+    state.values = { model: "base", sensors: "1", comm: "rs485", power: "usb" };
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    document.querySelectorAll(".option").forEach(o => {
+      o.classList.toggle("selected", o.dataset.value === state.values[o.dataset.group]);
+    });
+    updateFeedback();
+    window.GHToast("配置已重置为默认");
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

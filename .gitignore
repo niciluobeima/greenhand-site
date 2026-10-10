@@ -1,0 +1,12 @@
+# 不需要上线到 Cloudflare Pages 的文件
+screenshots/
+scripts/
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
