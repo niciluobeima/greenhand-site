@@ -818,6 +818,7 @@ footer{
   .stats-row{grid-template-columns:1fr 1fr}
 }
 @media (max-width:720px){
+  body{overflow-x:hidden}
   .nav-links{
     position:fixed;top:64px;left:0;right:0;background:var(--bg);
     flex-direction:column;padding:16px 24px;gap:4px;
@@ -832,6 +833,7 @@ footer{
   .nav-burger{display:flex}
   .nav-cta .btn{display:none}
   .product-grid{grid-template-columns:1fr}
+  .features-grid{grid-template-columns:1fr}
   .param-grid{grid-template-columns:1fr}
   .form-row{grid-template-columns:1fr}
   .page{padding:110px 0 60px}
