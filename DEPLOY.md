@@ -109,10 +109,31 @@ python -m http.server 8000
 网站是**纯静态**（无后端、无数据库），部署非常简单，选一种即可。
 
 ### 方式 1：Cloudflare Pages（免费，推荐）
-1. 注册/登录 [Cloudflare](https://dash.cloudflare.com) → 左侧 **Workers 和 Pages** → **创建** → **Pages**；
-2. 选择 **直接上传**（Drop your assets 或类似入口，无需 Git）；
-3. 把 `site` 文件夹**里面的所有内容**（`index.html`、`css/`、`js/` 等，注意是里面的内容，不是 site 文件夹本身）拖进去；
-4. 点部署，完成后会得到一个 `xxx.pages.dev` 的免费域名，全球 CDN 加速，自动 HTTPS。
+
+代码已推到 GitHub（`niciluobeima/greenhand-site`），推荐用 **Git 集成**方式：
+以后每次 `git push`，Cloudflare 自动重新部署，完全不用管。
+
+#### 1-A. Git 集成（推荐，代码已在 GitHub）
+1. 登录 [Cloudflare](https://dash.cloudflare.com)，进入账户首页（`dash.cloudflare.com/账户ID/home`）；
+2. 左侧边栏点 **Workers 和 Pages**（英文界面：**Workers & Pages**）→ 点 **创建**（**Create**）→ 切到 **Pages** 选项卡 → 点 **连接到 Git**（**Connect to Git**）；
+3. 第一次使用会要求授权 GitHub：点 **添加账户**（**Add account**）→ 选 **GitHub** → 按提示用你的 GitHub 账号登录并授权 Cloudflare；
+4. 授权后出现仓库列表，选中 **`greenhand-site`** → 点 **开始设置**（**Begin setup**）；
+5. 项目名称默认 `greenhand-site`（建议保留，部署域名就是 `greenhand-site.pages.dev`），生产分支保持 `main`；
+6. **框架预设（Framework preset）：选 “None”** —— 网站是纯静态，不需要构建；
+7. **构建命令（Build command）：留空**；
+8. **构建输出目录（Build output directory）：留空**（默认根目录，`index.html` 就在仓库根）；
+9. 点 **保存并部署**（**Save and Deploy**），等待 1-2 分钟，显示 **Success** 即完成；
+10. 部署完成后会看到 **`https://greenhand-site.pages.dev`**，全球 CDN + 自动 HTTPS，外网可访问。
+
+> 之后每次本地 `git add . && git commit && git push`，Cloudflare 会自动重新部署新版本。
+> 若显示 **Build failed**，99% 是第 6-8 步填了内容——把框架预设改为 None、构建命令和输出目录清空，重新部署即可。
+
+#### 1-B. 直接上传（不想连 Git 时的备选）
+1. 左侧 **Workers 和 Pages** → **创建** → **Pages** → 选 **直接上传**（**Upload assets**）；
+2. 填项目名 → 把 `site` 文件夹**里面的所有内容**（`index.html`、`css/`、`js/` 等，注意是里面的内容，不是 site 文件夹本身）拖进去；
+3. 点部署，得到 `xxx.pages.dev` 域名。
+
+> 缺点：这种方式没有自动更新，以后每次改代码都要手动重新拖一次。
 
 ### 方式 2：Vercel（免费）
 1. 注册 [Vercel](https://vercel.com)；
