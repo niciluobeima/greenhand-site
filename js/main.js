@@ -223,18 +223,57 @@
   }
   window.GHRenderCards = renderProductCards;
 
-  /* ---------- 通用表单处理（联系 / 询价提交） ---------- */
+  /* ---------- 通用表单处理（联系 / 询价提交 → Web3Forms） ---------- */
   function handleForm(form) {
     form.addEventListener("submit", e => {
       e.preventDefault();
+
+      // 蜜罐防垃圾：机器人填了隐藏字段则静默丢弃
+      const botcheck = form.querySelector("input[name='botcheck']");
+      if (botcheck && botcheck.checked) return;
+
       const btn = form.querySelector("button[type='submit']");
-      if (btn) { btn.disabled = true; btn.textContent = "提交中…"; }
-      setTimeout(() => {
-        const success = form.querySelector(".form-success");
+      const success = form.querySelector(".form-success");
+      const originalText = btn ? btn.textContent : "";
+
+      function setLoading(loading) {
+        if (!btn) return;
+        btn.disabled = loading;
+        btn.textContent = loading ? "提交中…" : originalText;
+      }
+
+      setLoading(true);
+
+      const data = new FormData(form);
+
+      // 若带出询价单内容，追加到 message 末尾
+      try {
+        const items = JSON.parse(localStorage.getItem("greenhand_quote_v1")) || [];
+        if (items.length) {
+          const list = items.map(it => {
+            const cfg = Object.keys(it.config || {}).map(k => `${k}：${it.config[k]}`).join("，");
+            return `【${it.name}】${cfg} × ${it.qty}（估算 ¥${it.price * it.qty}）`;
+          }).join("\n");
+          const msg = (data.get("message") || "").trim();
+          data.set("message", msg ? msg + "\n\n—— 询价单 ——\n" + list : "—— 询价单 ——\n" + list);
+        }
+      } catch(e) {}
+
+      fetch(form.action, {
+        method: "POST",
+        body: data,
+        headers: { "Accept": "application/json" }
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(result => {
+        if (result && result.success === false) throw new Error(result.message || "发送失败");
+        // 发送成功：显示成功界面，清空询价单
         if (success) {
           form.style.display = "none";
           success.classList.add("show");
-          // 提交成功后清空询价单
           try {
             localStorage.removeItem("greenhand_quote_v1");
             localStorage.removeItem("greenhand_pending_submit");
@@ -244,8 +283,14 @@
           showToast("提交成功，24 小时内回复您！");
           form.reset();
         }
-        if (btn) { btn.disabled = false; btn.textContent = "发送询价单 →"; }
-      }, 600);
+      })
+      .catch(err => {
+        // 发送失败：保留表单内容，提示重试
+        showToast("发送失败，请稍后重试或直接发邮件到 2437276194@qq.com", 5000);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
     });
   }
 
